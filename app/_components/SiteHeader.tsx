@@ -2,16 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import {
-  FiChevronRight,
-  FiMapPin,
-  FiMail,
-  FiMenu,
-  FiPhone,
-  FiX,
-} from "react-icons/fi";
-import { SITE, SITE_CONTACT_LINES } from "../data/seo";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { FaWhatsapp } from "react-icons/fa";
+import { FiMail, FiMapPin, FiMenu, FiPhone, FiX } from "react-icons/fi";
+import { SITE } from "../data/seo";
 
 const navItems = [
   { label: "About Us", href: "/about" },
@@ -21,8 +16,44 @@ const navItems = [
 ] as const;
 
 const REGISTER_URL = "https://form.jotform.com/262932743826465";
+const SHORT_ADDRESS = `${SITE.address.street.split(", ").pop()}, ${SITE.address.locality}`;
 
-function RegisterNowButton({
+function isActive(pathname: string, href: string) {
+  if (href.includes("#")) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavLink({
+  href,
+  className,
+  children,
+  onClick,
+  active,
+}: {
+  href: string;
+  className: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+  active: boolean;
+}) {
+  const shared = {
+    className,
+    onClick,
+    "aria-current": active ? ("page" as const) : undefined,
+  };
+  // Hash links to the homepage use a plain anchor so the browser scrolls to the section.
+  return href.startsWith("/#") ? (
+    <a href={href} {...shared}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} {...shared}>
+      {children}
+    </Link>
+  );
+}
+
+function RegisterButton({
   className = "",
   onClick,
 }: {
@@ -36,21 +67,22 @@ function RegisterNowButton({
       rel="noopener noreferrer"
       onClick={onClick}
       className={[
-        "inline-flex items-center justify-center rounded-2xl bg-(--brand) font-extrabold text-(--brand-2) shadow-lg shadow-[#DDA15E]/35 transition hover:brightness-105 active:scale-[0.98]",
+        "inline-flex items-center justify-center rounded-xl bg-(--brand) font-bold text-(--brand-2) transition-[filter,transform] hover:brightness-[1.06] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand-2)",
         className,
       ].join(" ")}
     >
-      Register Now
+      Register now
     </a>
   );
 }
 
 export default function SiteHeader() {
+  const pathname = usePathname() ?? "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -61,232 +93,219 @@ export default function SiteHeader() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
-  const topBarLeft = useMemo(
-    () => [
-      ...SITE_CONTACT_LINES.map((line) => ({
-        icon: FiPhone,
-        label: line.headerLabel,
-        href: line.href,
-      })),
-      {
-        icon: FiMapPin,
-        label: SITE.address.formatted,
-      },
-      {
-        icon: FiMail,
-        label: SITE.email,
-        href: `mailto:${SITE.email}`,
-      },
-    ],
-    []
-  );
+  const close = () => setMenuOpen(false);
 
   return (
-    <header id="home" className="relative z-50">
-      <div className="hidden lg:block border-b border-(--border) bg-(--surface-2)">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="flex items-center justify-between gap-6 py-2 text-sm text-slate-600">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {topBarLeft.map((item) => (
-                <div key={item.label} className="flex items-center gap-2">
-                  <item.icon className="h-4 w-4 shrink-0 text-(--brand)" aria-hidden />
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      className="font-medium text-slate-700 hover:text-(--brand)"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <span className="font-medium text-slate-700">{item.label}</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+    <>
+      {/* Contact strip */}
+      <div id="home" className="hidden bg-(--brand-2) text-[13px] text-white/80 lg:block">
+        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-6 px-4">
+          <a
+            href={SITE.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={SITE.address.formatted}
+            className="flex items-center gap-2 transition-colors hover:text-white"
+          >
+            <FiMapPin className="h-3.5 w-3.5 text-(--brand)" aria-hidden />
+            {SHORT_ADDRESS}
+          </a>
+
+          <ul className="flex items-center gap-6">
+            <li>
+              <a
+                href={SITE.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <FaWhatsapp className="h-3.5 w-3.5 text-(--brand)" aria-hidden />
+                <span className="sr-only">WhatsApp </span>
+                {SITE.phone}
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.phoneAltTel}
+                className="flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <FiPhone className="h-3.5 w-3.5 text-(--brand)" aria-hidden />
+                <span className="sr-only">Call </span>
+                {SITE.phoneAlt}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${SITE.email}`}
+                className="flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <FiMail className="h-3.5 w-3.5 text-(--brand)" aria-hidden />
+                {SITE.email}
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
 
-      <div
+      {/* Main bar */}
+      <header
         className={[
-          "sticky top-0 border-b border-(--border) bg-white/90 backdrop-blur supports-backdrop-filter:bg-white/70",
-          scrolled ? "shadow-[0_12px_30px_-20px_rgba(2,6,23,0.35)]" : "",
+          "sticky top-0 z-50 border-b bg-white/95 backdrop-blur-md transition-shadow",
+          scrolled
+            ? "border-transparent shadow-[0_8px_24px_-16px_rgba(50,0,79,0.45)]"
+            : "border-(--border)",
         ].join(" ")}
       >
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="flex h-[78px] items-center justify-between gap-3 lg:h-[84px]">
-            <Link href="/" className="flex min-w-0 items-center">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:h-[72px]">
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Edusphere Academy home">
+            <Image
+              src="/logo.png"
+              alt="Edusphere Academy"
+              width={190}
+              height={64}
+              priority
+              className="h-11 w-auto object-contain lg:h-13"
+            />
+          </Link>
+
+          <nav aria-label="Main" className="hidden h-full lg:block">
+            <ul className="flex h-full items-stretch gap-8">
+              {navItems.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <li key={item.href} className="flex">
+                    <NavLink
+                      href={item.href}
+                      active={active}
+                      className={[
+                        "relative flex items-center text-[15px] font-medium transition-colors",
+                        "after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-t-full after:bg-(--brand) after:transition-transform after:duration-200 after:origin-center",
+                        "focus-visible:outline-none focus-visible:after:scale-x-100",
+                        active
+                          ? "text-(--brand-2) after:scale-x-100"
+                          : "text-slate-600 after:scale-x-0 hover:text-(--brand-2) hover:after:scale-x-50",
+                      ].join(" ")}
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <RegisterButton className="h-10 whitespace-nowrap px-3.5 text-sm sm:px-4 lg:h-11 lg:px-6" />
+
+            <a
+              href={SITE.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`WhatsApp ${SITE.phone}`}
+              className="hidden h-10 w-10 place-items-center rounded-xl border border-(--border) text-(--brand-2) min-[420px]:grid lg:hidden"
+            >
+              <FaWhatsapp className="h-5 w-5" aria-hidden />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className="grid h-10 w-10 place-items-center rounded-xl bg-(--brand-2) text-white lg:hidden"
+            >
+              <FiMenu className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile drawer */}
+      {menuOpen ? (
+        <div className="fixed inset-0 z-60 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button
+            type="button"
+            tabIndex={-1}
+            className="absolute inset-0 bg-(--brand-2)/50 backdrop-blur-sm"
+            onClick={close}
+            aria-label="Close menu"
+          />
+          <div
+            id="mobile-menu"
+            className="absolute inset-y-0 right-0 flex w-[min(340px,88vw)] flex-col bg-white shadow-2xl motion-safe:animate-[drawer-in_220ms_ease-out]"
+          >
+            <div className="flex h-16 items-center justify-between border-b border-(--border) px-4">
               <Image
                 src="/logo.png"
                 alt="Edusphere Academy"
-                width={190}
-                height={64}
-                priority
-                className="h-12 w-auto rounded-md object-contain sm:h-15"
+                width={130}
+                height={44}
+                className="h-10 w-auto object-contain"
               />
-            </Link>
-
-            <nav className="hidden flex-1 justify-center lg:flex">
-              <div className="flex items-center gap-1">
-                {navItems.map((item) =>
-                  item.href.startsWith("/") && !item.href.startsWith("/#") ? (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                    >
-                      {item.label}
-                    </Link>
-                  ) : (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                    >
-                      {item.label}
-                    </a>
-                  )
-                )}
-              </div>
-            </nav>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <RegisterNowButton className="h-10 px-3 text-xs sm:h-11 sm:px-5 sm:text-sm" />
-              <div className="flex items-center gap-2 lg:hidden">
-                {SITE_CONTACT_LINES.map((line) => (
-                  <a
-                    key={line.display}
-                    href={line.href}
-                    target={line.href.startsWith("http") ? "_blank" : undefined}
-                    rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="hidden h-10 w-10 place-items-center rounded-2xl border border-(--border) bg-(--surface-2) text-(--brand-2) shadow-sm shadow-black/5 min-[420px]:grid"
-                    aria-label={line.headerLabel}
-                  >
-                    <FiPhone className="h-4.5 w-4.5" aria-hidden />
-                  </a>
-                ))}
-                <button
-                  type="button"
-                  className="inline-flex h-10 items-center gap-2 rounded-2xl bg-(--brand-2) px-3 text-sm font-extrabold text-white shadow-lg shadow-[#32004F]/20 active:scale-[0.98] sm:h-11 sm:px-4"
-                  onClick={() => setMenuOpen(true)}
-                  aria-label="Open menu"
-                >
-                  <span className="hidden sm:inline">Menu</span>
-                  <FiMenu className="h-5 w-5" aria-hidden />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {menuOpen ? (
-        <div className="fixed inset-0 z-60 lg:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
-            onClick={() => setMenuOpen(false)}
-            aria-label="Close menu overlay"
-          />
-          <div className="absolute right-0 top-0 flex h-full w-[min(340px,90vw)] flex-col overflow-hidden rounded-l-4xl bg-white shadow-2xl">
-            <div className="relative overflow-hidden bg-linear-to-br from-[#32004F] via-[#5F259F] to-[#2A003F] px-4 pb-4 pt-3.5 text-white">
-              <div className="absolute -right-14 -top-14 h-32 w-32 rounded-full bg-(--brand)/25 blur-3xl" />
-              <div className="relative flex items-center justify-between gap-3">
-                <Link
-                  href="/"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm"
-                >
-                  <Image
-                    src="/logo.png"
-                    alt="Edusphere Academy"
-                    width={130}
-                    height={44}
-                    className="h-9 w-auto object-contain"
-                  />
-                </Link>
-                <button
-                  type="button"
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white ring-1 ring-white/15"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Close menu"
-                >
-                  <FiX className="h-4 w-4" aria-hidden />
-                </button>
-              </div>
-
-              <div className="relative mt-3 flex items-center gap-2">
-                {SITE_CONTACT_LINES.map((line) => (
-                  <a
-                    key={line.display}
-                    href={line.href}
-                    target={line.href.startsWith("http") ? "_blank" : undefined}
-                    rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="grid h-10 w-10 place-items-center rounded-xl bg-white/12 ring-1 ring-white/15 transition hover:bg-white/20"
-                    aria-label={line.display}
-                  >
-                    <FiPhone className="h-4.5 w-4.5 text-(--brand)" aria-hidden />
-                  </a>
-                ))}
-                <a
-                  href="mailto:info@edusphereacademy.com.my"
-                  className="grid h-10 w-10 place-items-center rounded-xl bg-white/12 ring-1 ring-white/15 transition hover:bg-white/20"
-                  aria-label="Email"
-                >
-                  <FiMail className="h-4.5 w-4.5 text-(--brand)" aria-hidden />
-                </a>
-              </div>
+              <button
+                type="button"
+                autoFocus
+                onClick={close}
+                aria-label="Close menu"
+                className="grid h-10 w-10 place-items-center rounded-xl text-(--brand-2) hover:bg-slate-100"
+              >
+                <FiX className="h-5 w-5" aria-hidden />
+              </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-3">
-              <div className="grid gap-1.5">
+            <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
+              <ul>
                 {navItems.map((item) => {
-                  const cls =
-                    "group flex items-center justify-between rounded-xl border border-(--border) bg-white px-3.5 py-3 text-[13px] font-extrabold text-(--brand-2) shadow-sm shadow-black/4 transition active:scale-[0.98] hover:border-(--brand)/30 hover:bg-(--surface-2)";
-                  const arrow = (
-                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-(--surface-2) text-(--brand) transition group-hover:bg-(--brand) group-hover:text-white">
-                      <FiChevronRight className="h-3.5 w-3.5" aria-hidden />
-                    </span>
-                  );
-                  return item.href.startsWith("/") &&
-                    !item.href.startsWith("/#") ? (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={cls}
-                    >
-                      {item.label}
-                      {arrow}
-                    </Link>
-                  ) : (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={cls}
-                    >
-                      {item.label}
-                      {arrow}
-                    </a>
+                  const active = isActive(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <NavLink
+                        href={item.href}
+                        active={active}
+                        onClick={close}
+                        className={[
+                          "flex items-center border-l-[3px] px-4 py-3.5 text-base font-semibold transition-colors",
+                          active
+                            ? "border-(--brand) bg-(--brand)/10 text-(--brand-2)"
+                            : "border-transparent text-slate-700 hover:bg-slate-50",
+                        ].join(" ")}
+                      >
+                        {item.label}
+                      </NavLink>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </nav>
 
-            <div className="border-t border-(--border) bg-(--surface-2) px-3 py-3">
-              <RegisterNowButton
-                onClick={() => setMenuOpen(false)}
-                className="w-full rounded-xl px-5 py-2.5 text-sm"
-              />
+            <div className="space-y-3 border-t border-(--border) bg-slate-50 p-4 text-sm">
+              <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-slate-700">
+                <FaWhatsapp className="h-4 w-4 text-(--brand-secondary)" aria-hidden />
+                WhatsApp {SITE.phone}
+              </a>
+              <a href={SITE.phoneAltTel} className="flex items-center gap-3 text-slate-700">
+                <FiPhone className="h-4 w-4 text-(--brand-secondary)" aria-hidden />
+                Call {SITE.phoneAlt}
+              </a>
+              <a href={`mailto:${SITE.email}`} className="flex items-center gap-3 break-all text-slate-700">
+                <FiMail className="h-4 w-4 shrink-0 text-(--brand-secondary)" aria-hidden />
+                {SITE.email}
+              </a>
+              <RegisterButton onClick={close} className="mt-1 h-12 w-full text-base" />
             </div>
           </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }
