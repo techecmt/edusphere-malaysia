@@ -157,8 +157,8 @@ const courseFacts: { label: string; value: string; sub?: string; icon: IconType 
 ];
 
 const entryRequirements: string[] = [
-  "Minimum age requirement: must be 16 years old",
-  "N Level or equivalent (recommended)",
+  "No SPM needed",
+  "Minimum age requirement: must be 18 years old",
   "Suitable for aspiring caregivers, support workers, and parents",
   "Final admission decision rests with the Academic Advisory Board",
 ];
@@ -372,7 +372,7 @@ export default function ProfessionalCaregivingContent() {
                   { k: "12", v: "Weeks" },
                   { k: "36", v: "Contact Hours" },
                   { k: "3", v: "Specialisations" },
-                  { k: "16+", v: "Min. Age" },
+                  { k: "18+", v: "Min. Age" },
                 ].map((s) => (
                   <motion.div
                     key={s.v}
@@ -702,17 +702,33 @@ export default function ProfessionalCaregivingContent() {
                   Open to beginners — no experience needed
                 </h3>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {entryRequirements.map((req) => (
-                    <li
-                      key={req}
-                      className="flex items-start gap-3 rounded-2xl bg-white/8 p-4 ring-1 ring-white/10"
-                    >
-                      <FiCheck className="mt-0.5 h-4 w-4 shrink-0 text-(--brand)" aria-hidden />
-                      <span className="text-sm font-semibold leading-relaxed text-white/85">
-                        {req}
-                      </span>
-                    </li>
-                  ))}
+                  {entryRequirements.map((req) => {
+                    const highlighted = req === "No SPM needed";
+                    return (
+                      <li
+                        key={req}
+                        className={
+                          highlighted
+                            ? "flex items-center gap-3 rounded-2xl bg-(--brand) p-4 text-(--brand-2) shadow-[0_16px_40px_-20px_rgba(221,161,94,0.95)] sm:col-span-2"
+                            : "flex items-start gap-3 rounded-2xl bg-white/8 p-4 ring-1 ring-white/10"
+                        }
+                      >
+                        <FiCheck
+                          className={`h-4 w-4 shrink-0 ${highlighted ? "text-(--brand-2)" : "mt-0.5 text-(--brand)"}`}
+                          aria-hidden
+                        />
+                        <span
+                          className={
+                            highlighted
+                              ? "text-base font-extrabold leading-relaxed sm:text-lg"
+                              : "text-sm font-semibold leading-relaxed text-white/85"
+                          }
+                        >
+                          {req}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </motion.div>
 

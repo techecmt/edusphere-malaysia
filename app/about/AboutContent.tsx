@@ -318,7 +318,7 @@ export default function AboutContent() {
                   className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl"
                 />
                 <p className="mt-4 text-base leading-relaxed text-slate-600">
-                  Edusphere Academy specializes in Certificate and Diploma level
+                  Edusphere Academy specializes in Certificate level
                   programmes across high-demand sectors, equipping learners with
                   hands-on competencies, technical expertise, and professional
                   readiness for Malaysia and international markets.
@@ -524,7 +524,7 @@ export default function AboutContent() {
                 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl"
               />
               <p className="mt-4 text-base leading-relaxed text-slate-600">
-                Certificate and Diploma level programmes are organized around
+                Certificate level programmes are organized around
                 industry needs, workplace expectations, and skills learners can
                 apply with confidence.
               </p>

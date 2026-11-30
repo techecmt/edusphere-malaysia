@@ -290,7 +290,7 @@ export function courseJsonLd(seo: CourseSeo) {
     numberOfCredits: 36,
     occupationalCredentialAwarded: seo.credentialAwarded,
     occupationalCategory: seo.occupations,
-    coursePrerequisites: "Minimum age 16. No prior experience required.",
+    coursePrerequisites: "Minimum age 18. No SPM needed. No prior experience required.",
     offers: {
       "@type": "Offer",
       category: "Paid",
